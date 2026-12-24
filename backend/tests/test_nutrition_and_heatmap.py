@@ -157,12 +157,17 @@ class NutritionAndHeatmapTests(unittest.TestCase):
                         target_calories=1800,
                         weight_kg=70.0,
                         fitness_goal="lose_fat",
+                        lab_priorities=[
+                            "General Immune & Recovery Nutrition: Dal, paneer, pumpkin seeds, amla"
+                        ],
                     )
                 )
             )
         self.assertEqual(len(res.meals), 4)
         self.assertEqual(res.planned_totals["calories"], 1585.0)
         self.assertEqual(res.target_protein_g, 140)
+        called_input = mock_client.interactions.create.call_args.kwargs["input"]
+        self.assertIn("General Immune & Recovery Nutrition", called_input)
 
     def test_analyze_food_photo_returns_rough_disclaimer(self) -> None:
         sample_photo = {

@@ -26,7 +26,7 @@ import {
   generateDietPlan,
   lookupBarcode,
 } from '@/lib/api';
-import { getIndianFoodSuggestionsForMarkers } from '@/lib/blood-foods';
+import { getLabFocusForDiet } from '@/lib/blood-foods';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/providers/auth-provider';
 import type {
@@ -80,7 +80,10 @@ export default function DietScreen() {
   const [activeDietPlan, setActiveDietPlan] = useState<DietPlan | null>(null);
   const [foodLogs, setFoodLogs] = useState<FoodLog[]>([]);
   const [waterLogs, setWaterLogs] = useState<WaterLog[]>([]);
-  const [labPriorities, setLabPriorities] = useState<string[]>([]);
+  const [latestLabMarkers, setLatestLabMarkers] = useState<
+    Pick<BloodMarker, 'marker_key' | 'display_name' | 'value' | 'unit' | 'status'>[]
+  >([]);
+  const [labReportDate, setLabReportDate] = useState<string | null>(null);
   const [fallbackTargets, setFallbackTargets] = useState({
     calories: 2000,
     protein_g: 140,
@@ -150,12 +153,12 @@ export default function DietScreen() {
             .maybeSingle<Pick<BodyLog, 'weight_kg'>>(),
           supabase
             .from('blood_reports')
-            .select('id')
+            .select('id, report_date')
             .eq('user_id', user.id)
             .order('report_date', { ascending: false })
             .order('created_at', { ascending: false })
             .limit(1)
-            .maybeSingle<Pick<BloodReport, 'id'>>(),
+            .maybeSingle<Pick<BloodReport, 'id' | 'report_date'>>(),
         ]);
 
         if (planRes.error) setErrorMessage(planRes.error.message);
@@ -177,13 +180,11 @@ export default function DietScreen() {
             .returns<
               Pick<BloodMarker, 'marker_key' | 'display_name' | 'value' | 'unit' | 'status'>[]
             >();
-          const suggestions = getIndianFoodSuggestionsForMarkers(
-            markerRows ?? [],
-            profile.diet_pref
-          );
-          setLabPriorities(suggestions.map((s) => `${s.title}: ${s.foods[0]}`));
+          setLatestLabMarkers(markerRows ?? []);
+          setLabReportDate(latestReportRes.data.report_date);
         } else {
-          setLabPriorities([]);
+          setLatestLabMarkers([]);
+          setLabReportDate(null);
         }
 
         if (!planRes.data) {
@@ -234,6 +235,11 @@ export default function DietScreen() {
     useCallback(() => {
       void loadDietData(false);
     }, [loadDietData])
+  );
+
+  const { summary: labFocusSummary, priorities: labPriorities } = useMemo(
+    () => getLabFocusForDiet(latestLabMarkers, dietPref),
+    [latestLabMarkers, dietPref]
   );
 
   const plannedTargets = useMemo(() => {
@@ -514,6 +520,7 @@ export default function DietScreen() {
         target_calories: targetCalories,
         weight_kg: latestWeightKg,
         fitness_goal: profile.fitness_goal,
+        lab_priorities: labPriorities,
       });
 
       await supabase
@@ -615,16 +622,16 @@ export default function DietScreen() {
           </Pressable>
         </View>
 
-        {labPriorities.length > 0 ? (
+        {labFocusSummary ? (
           <Pressable
             onPress={() => router.push('/health/blood-reports')}
             className="rounded-2xl border border-amber-800/80 bg-amber-950/40 p-3.5 flex-row items-center justify-between gap-3 active:opacity-80">
             <View className="flex-1 gap-0.5">
               <Text className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
-                Lab Nutrient Priority
+                Lab Focus Active{labReportDate ? ` · ${labReportDate}` : ''}
               </Text>
-              <Text className="text-xs text-amber-200" numberOfLines={2}>
-                {labPriorities.slice(0, 2).join(' · ')}
+              <Text className="text-xs text-amber-100" numberOfLines={2}>
+                {labFocusSummary}
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={16} color="#FCD34D" />

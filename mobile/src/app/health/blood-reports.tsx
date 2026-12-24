@@ -18,12 +18,12 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
-  type BloodFoodSuggestion,
+  type BloodNutritionRecommendation,
   type MarkerTrendSeries,
   analyzeBloodReport,
   fetchBloodTrends,
 } from '@/lib/api';
-import { getIndianFoodSuggestionsForMarkers } from '@/lib/blood-foods';
+import { buildNutritionRecommendations } from '@/lib/blood-foods';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/providers/auth-provider';
 import type {
@@ -78,9 +78,9 @@ export default function BloodReportsScreen() {
   const [reports, setReports] = useState<BloodReport[]>([]);
   const [markers, setMarkers] = useState<BloodMarker[]>([]);
   const [trendSeries, setTrendSeries] = useState<MarkerTrendSeries[]>([]);
-  const [freshSuggestions, setFreshSuggestions] = useState<BloodFoodSuggestion[] | null>(
-    null
-  );
+  const [freshRecommendations, setFreshRecommendations] = useState<
+    BloodNutritionRecommendation[] | null
+  >(null);
 
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -230,7 +230,7 @@ export default function BloodReportsScreen() {
         }
       }
 
-      setFreshSuggestions(analyzed.food_suggestions);
+      setFreshRecommendations(analyzed.nutrition_recommendations ?? null);
       setStatusMessage(
         `Analyzed ${analyzed.markers.length} marker(s) from ${analyzed.lab_name ?? 'lab report'}.`
       );
@@ -326,18 +326,21 @@ export default function BloodReportsScreen() {
   }
 
   const latestReport = reports[0] ?? null;
-  const latestMarkers = useMemo(
-    () =>
-      latestReport
-        ? markers.filter((m) => m.report_id === latestReport.id)
-        : [],
-    [latestReport, markers]
-  );
+  const latestMarkers = useMemo(() => {
+    if (!latestReport) return [];
+    const rank = (status: BloodMarkerStatus) =>
+      status === 'high' || status === 'low' ? 0 : status === 'borderline' ? 1 : 2;
+    return markers
+      .filter((m) => m.report_id === latestReport.id)
+      .sort((a, b) => rank(a.status) - rank(b.status));
+  }, [latestReport, markers]);
 
-  const localFoodSuggestions = useMemo(
-    () => getIndianFoodSuggestionsForMarkers(latestMarkers, dietPref),
-    [latestMarkers, dietPref]
-  );
+  const recommendations = useMemo(() => {
+    if (freshRecommendations && freshRecommendations.length > 0 && latestMarkers.length > 0) {
+      return freshRecommendations;
+    }
+    return buildNutritionRecommendations(latestMarkers, dietPref);
+  }, [freshRecommendations, latestMarkers, dietPref]);
 
   async function handleShareDoctorPrep() {
     if (!latestReport) return;
@@ -488,7 +491,11 @@ export default function BloodReportsScreen() {
                           Ref:{' '}
                           {m.ref_min !== null && m.ref_max !== null
                             ? `${m.ref_min}–${m.ref_max} ${m.unit}`
-                            : 'General reference'}
+                            : m.ref_max !== null
+                              ? `< ${m.ref_max} ${m.unit}`
+                              : m.ref_min !== null
+                                ? `> ${m.ref_min} ${m.unit}`
+                                : 'General / Lab ref'}
                         </Text>
                       </View>
 
@@ -508,56 +515,125 @@ export default function BloodReportsScreen() {
               </View>
             </View>
 
-            {/* Deficiency-Aware Indian Food Suggestions */}
-            {(freshSuggestions && freshSuggestions.length > 0) ||
-            localFoodSuggestions.length > 0 ? (
-              <View className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5 gap-3">
-                <View className="flex-row items-center justify-between">
+            {/* Suggested Indian Nutrition */}
+            <View className="rounded-2xl border border-zinc-800 bg-[#121212] p-5 gap-4">
+              <View className="flex-row items-start justify-between gap-3">
+                <View className="flex-1 gap-0.5">
                   <Text className="text-xs font-semibold uppercase tracking-widest text-zinc-400">
-                    Deficiency-Aware Food Guide
+                    SUGGESTED INDIAN NUTRITION
                   </Text>
-                  <Text className="text-[11px] font-semibold text-zinc-500">
+                  <Text className="text-[11px] text-zinc-500">
+                    Supportive nutrition — not medical treatment
+                  </Text>
+                </View>
+                <View className="rounded-full border border-zinc-800 bg-zinc-950 px-2.5 py-1">
+                  <Text className="text-[10px] font-semibold text-zinc-300">
                     {dietPref === 'veg' ? 'Veg' : 'Non-Veg'}
                   </Text>
                 </View>
-
-                {freshSuggestions && freshSuggestions.length > 0
-                  ? freshSuggestions.map((item, idx) => (
-                      <View
-                        key={idx}
-                        className="rounded-xl border border-zinc-800 bg-zinc-950 p-3.5 gap-2">
-                        <Text className="text-xs font-bold text-amber-300">
-                          {item.title}
-                        </Text>
-                        {item.indian_foods.map((food, fIdx) => (
-                          <Text key={fIdx} className="text-xs text-zinc-200">
-                            • {food}
-                          </Text>
-                        ))}
-                        <Text className="text-[11px] leading-4 text-zinc-400">
-                          {item.practical_note}
-                        </Text>
-                      </View>
-                    ))
-                  : localFoodSuggestions.map((item) => (
-                      <View
-                        key={item.key}
-                        className="rounded-xl border border-zinc-800 bg-zinc-950 p-3.5 gap-2">
-                        <Text className="text-xs font-bold text-amber-300">
-                          {item.title}
-                        </Text>
-                        {item.foods.map((food, fIdx) => (
-                          <Text key={fIdx} className="text-xs text-zinc-200">
-                            • {food}
-                          </Text>
-                        ))}
-                        <Text className="text-[11px] leading-4 text-zinc-400">
-                          {item.note}
-                        </Text>
-                      </View>
-                    ))}
               </View>
-            ) : null}
+
+              <View className="gap-3.5">
+                {recommendations.map((rec, idx) => {
+                  const categoryLabel =
+                    rec.category === 'targeted_nutrient'
+                      ? 'Targeted Nutrient'
+                      : rec.category === 'supportive_recovery'
+                        ? 'Supportive Recovery'
+                        : 'Maintenance';
+                  const categoryColor =
+                    rec.category === 'targeted_nutrient'
+                      ? 'text-amber-300'
+                      : rec.category === 'supportive_recovery'
+                        ? 'text-sky-300'
+                        : 'text-emerald-300';
+
+                  return (
+                    <View
+                      key={`${rec.title}-${idx}`}
+                      className="rounded-xl border border-zinc-800 bg-zinc-950 p-4 gap-3">
+                      <View className="flex-row items-center justify-between gap-2">
+                        <Text className={`text-sm font-bold flex-1 ${categoryColor}`}>
+                          {rec.title}
+                        </Text>
+                        <Text className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+                          {categoryLabel}
+                        </Text>
+                      </View>
+
+                      <View className="flex-row flex-wrap gap-1.5">
+                        {rec.triggered_by.map((trig) => (
+                          <View
+                            key={trig}
+                            className="rounded-md border border-zinc-800 bg-zinc-900 px-2 py-0.5">
+                            <Text className="text-[10px] font-semibold text-zinc-300">
+                              {trig}
+                            </Text>
+                          </View>
+                        ))}
+                      </View>
+
+                      <Text className="text-xs leading-5 text-zinc-300">
+                        {rec.why_it_matters}
+                      </Text>
+
+                      <View className="flex-row flex-wrap gap-1.5">
+                        {rec.indian_foods.map((food) => (
+                          <View
+                            key={food}
+                            className="rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1">
+                            <Text className="text-[11px] font-medium text-zinc-100">
+                              {food}
+                            </Text>
+                          </View>
+                        ))}
+                      </View>
+
+                      {rec.avoid_or_watch.length > 0 ? (
+                        <View className="border-t border-zinc-900 pt-2.5 gap-1">
+                          {rec.avoid_or_watch.map((habit, hIdx) => (
+                            <Text key={hIdx} className="text-[11px] leading-4 text-zinc-400">
+                              • {habit}
+                            </Text>
+                          ))}
+                        </View>
+                      ) : null}
+                    </View>
+                  );
+                })}
+              </View>
+
+              <Pressable
+                onPress={() => router.push('/(tabs)/diet')}
+                className="flex-row items-center justify-center gap-2 rounded-xl bg-zinc-50 py-3 px-4 active:opacity-80">
+                <Text className="text-xs font-bold text-zinc-950">
+                  Apply to Diet Plan →
+                </Text>
+              </Pressable>
+            </View>
+
+            {/* Doctor Prep Summary */}
+            <View className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5 gap-3">
+              <View className="flex-row items-center justify-between gap-2">
+                <Text className="text-xs font-semibold uppercase tracking-widest text-zinc-400">
+                  Doctor Visit Prep Questions
+                </Text>
+                <Pressable
+                  onPress={() => void handleShareDoctorPrep()}
+                  className="flex-row items-center gap-1 rounded-lg border border-zinc-700 px-2.5 py-1.5 active:opacity-75">
+                  <Ionicons name="share-outline" size={13} color="#FAFAFA" />
+                  <Text className="text-[11px] font-semibold text-zinc-200">
+                    Share
+                  </Text>
+                </Pressable>
+              </View>
+
+              {(latestReport.doctor_prep_questions ?? []).map((q, idx) => (
+                <Text key={idx} className="text-xs leading-5 text-zinc-200">
+                  {idx + 1}. {q}
+                </Text>
+              ))}
+            </View>
 
             {/* Historical Trends */}
             {trendSeries.length > 0 ? (
@@ -589,29 +665,6 @@ export default function BloodReportsScreen() {
                 ))}
               </View>
             ) : null}
-
-            {/* Doctor Prep Summary */}
-            <View className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5 gap-3">
-              <View className="flex-row items-center justify-between gap-2">
-                <Text className="text-xs font-semibold uppercase tracking-widest text-zinc-400">
-                  Doctor Visit Prep Questions
-                </Text>
-                <Pressable
-                  onPress={() => void handleShareDoctorPrep()}
-                  className="flex-row items-center gap-1 rounded-lg border border-zinc-700 px-2.5 py-1.5 active:opacity-75">
-                  <Ionicons name="share-outline" size={13} color="#FAFAFA" />
-                  <Text className="text-[11px] font-semibold text-zinc-200">
-                    Share
-                  </Text>
-                </Pressable>
-              </View>
-
-              {(latestReport.doctor_prep_questions ?? []).map((q, idx) => (
-                <Text key={idx} className="text-xs leading-5 text-zinc-200">
-                  {idx + 1}. {q}
-                </Text>
-              ))}
-            </View>
           </View>
         ) : (
           <View className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5 gap-1">

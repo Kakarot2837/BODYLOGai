@@ -269,19 +269,7 @@ export interface InjuryLog {
   logged_at: string;
 }
 
-export type BloodMarkerKey =
-  | 'hemoglobin'
-  | 'vitamin_d'
-  | 'vitamin_b12'
-  | 'iron'
-  | 'ferritin'
-  | 'fasting_glucose'
-  | 'hba1c'
-  | 'total_cholesterol'
-  | 'ldl'
-  | 'hdl'
-  | 'triglycerides'
-  | 'tsh';
+export type BloodMarkerKey = string;
 
 export type BloodMarkerStatus = 'low' | 'normal' | 'high' | 'borderline';
 

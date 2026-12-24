@@ -61,6 +61,11 @@ from app.services.blood_engine import (
     analyze_blood_report_file,
     fetch_blood_trends_for_user,
 )
+from app.services.analytics_engine import (
+    AnalyticsTrendsResponse,
+    RangeKey,
+    fetch_analytics_trends_for_user,
+)
 
 load_dotenv()
 
@@ -184,6 +189,23 @@ def get_consistency_heatmap(
         token = authorization[7:].strip() or None
     try:
         return fetch_consistency_heatmap_for_user(token)
+    except ValueError as exc:
+        raise HTTPException(status_code=401, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@app.get("/api/analytics/trends", response_model=AnalyticsTrendsResponse)
+def get_analytics_trends(
+    range: RangeKey = "30d",
+    authorization: str | None = Header(default=None),
+) -> AnalyticsTrendsResponse:
+    """Return deterministic multi-metric analytics series (30d | 90d | all)."""
+    token: str | None = None
+    if authorization and authorization.lower().startswith("bearer "):
+        token = authorization[7:].strip() or None
+    try:
+        return fetch_analytics_trends_for_user(token, range_key=range)
     except ValueError as exc:
         raise HTTPException(status_code=401, detail=str(exc)) from exc
     except RuntimeError as exc:

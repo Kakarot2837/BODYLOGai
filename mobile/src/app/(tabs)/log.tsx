@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
@@ -63,6 +63,7 @@ const EMPTY_TAPE_INPUTS: TapeInputState = {
 };
 
 export default function LogScreen() {
+  const router = useRouter();
   const { user, profile } = useAuth();
   const unitSystem: UnitSystem = profile?.unit_system ?? 'metric';
   const weightUnit = unitSystem === 'imperial' ? 'lbs' : 'kg';
@@ -273,10 +274,18 @@ export default function LogScreen() {
                 Weight & Tape
               </Text>
             </View>
-            <View className="rounded-full border border-zinc-800 bg-zinc-900 px-3 py-1.5">
-              <Text className="text-xs font-semibold text-zinc-300">
-                {weightUnit} / {tapeUnit}
-              </Text>
+            <View className="flex-row items-center gap-2">
+              <Pressable
+                onPress={() => router.push('/analytics')}
+                accessibilityLabel="Open Progress Analytics"
+                className="rounded-full border border-zinc-800 bg-zinc-900 p-2 active:opacity-75">
+                <Ionicons name="stats-chart-outline" size={16} color="#34D399" />
+              </Pressable>
+              <View className="rounded-full border border-zinc-800 bg-zinc-900 px-3 py-1.5">
+                <Text className="text-xs font-semibold text-zinc-300">
+                  {weightUnit} / {tapeUnit}
+                </Text>
+              </View>
             </View>
           </View>
 

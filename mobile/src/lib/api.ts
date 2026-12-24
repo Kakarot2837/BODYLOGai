@@ -167,23 +167,33 @@ export function getApiBaseUrl(): string {
   return url.replace(/\/+$/, '');
 }
 
-async function parseApiError(response: Response): Promise<string> {
-  const raw = await response.text();
+function isNetworkConnectionError(err: Error): boolean {
+  return /network request failed|failed to fetch|networkerror|could not connect|econnrefused|econnreset|etimedout|socket/i.test(
+    err.message
+  );
+}
+
+async function parseApiErrorText(status: number, statusText: string, raw: string): Promise<string> {
   if (raw) {
     try {
       const parsed = JSON.parse(raw) as { detail?: unknown; message?: unknown };
       if (typeof parsed.detail === 'string' && parsed.detail.trim()) {
-        return `${parsed.detail} (HTTP ${response.status})`;
+        return `${parsed.detail} (HTTP ${status})`;
       }
       if (typeof parsed.message === 'string' && parsed.message.trim()) {
-        return `${parsed.message} (HTTP ${response.status})`;
+        return `${parsed.message} (HTTP ${status})`;
       }
     } catch {
       // Not JSON; fall through to raw text
     }
-    return `Server error (${response.status}): ${raw}`;
+    return `Server error (${status}): ${raw}`;
   }
-  return `Server error (${response.status}): ${response.statusText || 'Request failed'}`;
+  return `Server error (${status}): ${statusText || 'Request failed'}`;
+}
+
+async function parseApiError(response: Response): Promise<string> {
+  const raw = await response.text();
+  return parseApiErrorText(response.status, response.statusText, raw);
 }
 
 async function requestJson<TRes>(
@@ -237,7 +247,7 @@ async function requestJson<TRes>(
         `Cannot reach ${baseUrl} (request timed out after ${seconds}s). Confirm uvicorn is running with "--host 0.0.0.0 --port 8000", your phone is on the same Wi-Fi, and Windows Firewall allows TCP port 8000.`
       );
     }
-    if (err instanceof Error) {
+    if (err instanceof Error && isNetworkConnectionError(err)) {
       throw new Error(`Cannot reach ${baseUrl}: ${err.message}`);
     }
     throw err;
@@ -394,6 +404,7 @@ export interface DietGenerateRequest {
   target_calories: number;
   weight_kg: number;
   fitness_goal: FitnessGoal;
+  lab_priorities?: string[];
 }
 
 export interface DietGenerateResponse {
@@ -593,6 +604,20 @@ export interface BloodFoodSuggestion {
   practical_note: string;
 }
 
+export type RecommendationCategory =
+  | 'targeted_nutrient'
+  | 'supportive_recovery'
+  | 'maintenance';
+
+export interface BloodNutritionRecommendation {
+  category: RecommendationCategory;
+  triggered_by: string[];
+  title: string;
+  why_it_matters: string;
+  indian_foods: string[];
+  avoid_or_watch: string[];
+}
+
 export interface BloodAnalyzeResponse {
   disclaimer: string;
   report_date: string;
@@ -600,6 +625,7 @@ export interface BloodAnalyzeResponse {
   markers: ClassifiedBloodMarker[];
   summary_notes: string;
   food_suggestions: BloodFoodSuggestion[];
+  nutrition_recommendations: BloodNutritionRecommendation[];
   doctor_prep_questions: string[];
   model_used: string;
 }
@@ -629,6 +655,53 @@ export interface BloodTrendsResponse {
   series: MarkerTrendSeries[];
 }
 
+function uploadMultipartWithXhr<TRes>(
+  endpoint: string,
+  baseUrl: string,
+  formData: FormData,
+  timeoutMs: number
+): Promise<TRes> {
+  return new Promise<TRes>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', endpoint);
+    xhr.timeout = timeoutMs;
+
+    xhr.onload = () => {
+      const raw = xhr.responseText ?? '';
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try {
+          resolve(JSON.parse(raw) as TRes);
+        } catch {
+          reject(new Error('Invalid JSON response from server.'));
+        }
+        return;
+      }
+      void parseApiErrorText(xhr.status, xhr.statusText || '', raw).then((msg) =>
+        reject(new ApiHttpError(xhr.status, msg))
+      );
+    };
+
+    xhr.onerror = () => {
+      reject(
+        new Error(
+          `Cannot reach ${baseUrl}. Confirm uvicorn is running with "--host 0.0.0.0 --port 8000" and your phone is on the same Wi-Fi.`
+        )
+      );
+    };
+
+    xhr.ontimeout = () => {
+      const seconds = Math.round(timeoutMs / 1000);
+      reject(
+        new Error(
+          `Cannot reach ${baseUrl} (request timed out after ${seconds}s). Confirm uvicorn is running with "--host 0.0.0.0 --port 8000".`
+        )
+      );
+    };
+
+    xhr.send(formData);
+  });
+}
+
 export async function analyzeBloodReport(params: {
   uri: string;
   fileName: string;
@@ -637,65 +710,179 @@ export async function analyzeBloodReport(params: {
 }): Promise<BloodAnalyzeResponse> {
   const baseUrl = getApiBaseUrl();
   const endpoint = `${baseUrl}/api/blood/analyze`;
-  const controller = new AbortController();
-  let didTimeout = false;
-  const timeoutId = setTimeout(() => {
-    didTimeout = true;
-    controller.abort();
-  }, AI_TIMEOUT_MS);
+  const safeName = params.fileName?.trim() || 'blood_report.pdf';
+  const safeMimeType =
+    params.mimeType?.trim() ||
+    (safeName.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg');
 
-  try {
-    const formData = new FormData();
-    if (Platform.OS === 'web') {
-      const blob = await (await fetch(params.uri)).blob();
-      formData.append('file', blob, params.fileName);
-    } else {
-      formData.append('file', {
-        uri: params.uri,
-        name: params.fileName,
-        type: params.mimeType,
-      } as unknown as Blob);
-    }
-    formData.append('diet_pref', params.dietPref);
+  const formData = new FormData();
+  if (Platform.OS === 'web') {
+    const blob = await (await fetch(params.uri)).blob();
+    formData.append('file', blob, safeName);
+    formData.append('diet_pref', String(params.dietPref));
 
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      body: formData,
-      signal: controller.signal,
-    });
+    const controller = new AbortController();
+    let didTimeout = false;
+    const timeoutId = setTimeout(() => {
+      didTimeout = true;
+      controller.abort();
+    }, AI_TIMEOUT_MS);
 
-    if (!response.ok) {
-      const message = await parseApiError(response);
-      throw new ApiHttpError(response.status, message);
-    }
-
-    return (await response.json()) as BloodAnalyzeResponse;
-  } catch (err) {
-    if (err instanceof ApiHttpError) {
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        body: formData,
+        signal: controller.signal,
+      });
+      if (!response.ok) {
+        const message = await parseApiError(response);
+        throw new ApiHttpError(response.status, message);
+      }
+      return (await response.json()) as BloodAnalyzeResponse;
+    } catch (err) {
+      if (err instanceof ApiHttpError) throw err;
+      if (
+        didTimeout ||
+        (err instanceof Error &&
+          (err.name === 'AbortError' || /abort|cancel/i.test(err.message)))
+      ) {
+        throw new Error(
+          `Cannot reach ${baseUrl} (request timed out after 90s).`
+        );
+      }
+      if (err instanceof Error && isNetworkConnectionError(err)) {
+        throw new Error(`Cannot reach ${baseUrl}: ${err.message}`);
+      }
       throw err;
+    } finally {
+      clearTimeout(timeoutId);
     }
-    if (
-      didTimeout ||
-      (err instanceof Error &&
-        (err.name === 'AbortError' || /abort|cancel/i.test(err.message)))
-    ) {
-      throw new Error(
-        `Cannot reach ${baseUrl} (request timed out after 90s). Confirm uvicorn is running with "--host 0.0.0.0 --port 8000".`
-      );
-    }
-    if (err instanceof Error) {
-      throw new Error(`Cannot reach ${baseUrl}: ${err.message}`);
-    }
-    throw err;
-  } finally {
-    clearTimeout(timeoutId);
   }
+
+  // React Native native path: use XMLHttpRequest (RCTNetworking) because Expo SDK 58's
+  // winter fetch polyfill rejects `{ uri, name, type }` FormData parts on Android/iOS.
+  formData.append('file', {
+    uri: params.uri,
+    name: safeName,
+    type: safeMimeType,
+  } as unknown as Blob);
+  formData.append('diet_pref', String(params.dietPref));
+
+  return uploadMultipartWithXhr<BloodAnalyzeResponse>(
+    endpoint,
+    baseUrl,
+    formData,
+    AI_TIMEOUT_MS
+  );
 }
 
 export function fetchBloodTrends(
   accessToken: string | null
 ): Promise<BloodTrendsResponse> {
   return getJson<BloodTrendsResponse>('/api/blood/trends', { accessToken });
+}
+
+export type AnalyticsRangeKey = '30d' | '90d' | 'all';
+
+export interface AnalyticsWeightPoint {
+  date: string;
+  label: string;
+  weight_kg: number;
+  rolling_7d_avg_kg: number;
+}
+
+export interface AnalyticsWaistPoint {
+  date: string;
+  label: string;
+  waist_cm: number;
+}
+
+export interface AnalyticsBodyFatPoint {
+  week_number: number;
+  label: string;
+  date: string;
+  bf_min_pct: number;
+  bf_max_pct: number;
+  bf_midpoint_pct: number;
+}
+
+export interface AnalyticsWeeklyVolumePoint {
+  week_start: string;
+  label: string;
+  total_volume_kg: number;
+  sessions_count: number;
+}
+
+export interface AnalyticsLift1RMPoint {
+  date: string;
+  label: string;
+  best_weight_kg: number;
+  best_reps: number;
+  estimated_1rm_kg: number;
+  is_pr: boolean;
+}
+
+export interface AnalyticsLiftProgression {
+  exercise_name: string;
+  total_sets: number;
+  best_e1rm_kg: number;
+  delta_e1rm_kg: number | null;
+  points: AnalyticsLift1RMPoint[];
+}
+
+export interface AnalyticsNutritionPoint {
+  date: string;
+  label: string;
+  calories: number;
+  protein_g: number;
+}
+
+export interface AnalyticsRealityScorePoint {
+  week_number: number;
+  label: string;
+  date: string;
+  reality_score: number;
+}
+
+export interface AnalyticsTrendVerdict {
+  status: 'on_pace' | 'slow_or_flat' | 'off_pace' | 'insufficient_data';
+  headline: string;
+  detail: string;
+}
+
+export interface AnalyticsTrendsResponse {
+  range: AnalyticsRangeKey;
+  fitness_goal: string;
+  is_weekly_aggregated: boolean;
+  trend_verdict: AnalyticsTrendVerdict;
+  latest_weight_kg: number | null;
+  weight_change_kg: number | null;
+  weekly_rate_kg: number | null;
+  latest_waist_cm: number | null;
+  waist_change_cm: number | null;
+  weight_series: AnalyticsWeightPoint[];
+  waist_series: AnalyticsWaistPoint[];
+  body_fat_series: AnalyticsBodyFatPoint[];
+  weekly_volume_series: AnalyticsWeeklyVolumePoint[];
+  lift_progressions: AnalyticsLiftProgression[];
+  nutrition_series: AnalyticsNutritionPoint[];
+  target_calories: number | null;
+  target_protein_g: number | null;
+  avg_calories: number | null;
+  avg_protein_g: number | null;
+  nutrition_adherence_pct: number | null;
+  nutrition_days_logged: number;
+  reality_score_series: AnalyticsRealityScorePoint[];
+}
+
+export function fetchAnalyticsTrends(
+  range: AnalyticsRangeKey,
+  accessToken: string | null
+): Promise<AnalyticsTrendsResponse> {
+  return getJson<AnalyticsTrendsResponse>(
+    `/api/analytics/trends?range=${encodeURIComponent(range)}`,
+    { accessToken }
+  );
 }
 
 export function mapDbReportToVisionDisplay(

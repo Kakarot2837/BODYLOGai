@@ -45,22 +45,7 @@ CREATE TABLE IF NOT EXISTS public.blood_markers (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     report_id uuid NOT NULL REFERENCES public.blood_reports(id) ON DELETE CASCADE,
     user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-    marker_key text NOT NULL CHECK (
-        marker_key IN (
-            'hemoglobin',
-            'vitamin_d',
-            'vitamin_b12',
-            'iron',
-            'ferritin',
-            'fasting_glucose',
-            'hba1c',
-            'total_cholesterol',
-            'ldl',
-            'hdl',
-            'triglycerides',
-            'tsh'
-        )
-    ),
+    marker_key text NOT NULL CHECK (char_length(trim(marker_key)) > 0),
     display_name text NOT NULL,
     value numeric(10,3) NOT NULL,
     unit text NOT NULL,

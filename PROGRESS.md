@@ -163,14 +163,29 @@ Core principle: **Reality-based tracking only. Never fabricate or exaggerate pro
     - `supabase/schema_phase4_blood.sql` (`public.blood_reports`, `public.blood_markers`, RLS + `authenticated` grants, private `blood-reports` bucket + folder-scoped `storage.objects` RLS)
   - Backend:
     - `backend/requirements.txt` & `backend/pyproject.toml` (`python-multipart`)
-    - `backend/app/services/blood_engine.py` (`POST /api/blood/analyze` extracting printed PDF/image values via `google-genai` inside `asyncio.to_thread`, deterministic Python reference-range classification, Indian nutrient-rich food guide, doctor appointment prep questions, and `GET /api/blood/trends`)
+    - `backend/app/services/blood_engine.py` (`POST /api/blood/analyze` extracting all printed CBC/LFT/KFT/lipid/thyroid markers via `google-genai` inside `asyncio.to_thread`, deterministic range parsing (`13 - 17`, `< 2`, `L`/`H` flags), abnormal-first sorting, 3-tier deterministic `build_nutrition_recommendations` covering nutrient/metabolic, CBC immune/RBC indices, and all-normal maintenance, doctor appointment prep questions, and `GET /api/blood/trends`)
+    - `backend/app/services/nutrition_service.py` (accepts `lab_priorities` into `POST /api/nutrition/generate-diet`)
     - `backend/app/main.py` & `backend/tests/test_blood_engine.py`
   - Mobile UI:
     - `mobile/package.json` (`expo-document-picker` `~58.0.5`)
-    - `mobile/src/lib/blood-foods.ts` (shared Indian nutrient-priority mapper)
-    - `mobile/src/app/health/blood-reports.tsx` (`/health/blood-reports` — Pick PDF & Scan/Pick Image upload with 90s timeout, color-coded marker cards, historical trends, deficiency food guide, shareable Doctor Prep Summary, permanent non-diagnostic disclaimer)
-    - `mobile/src/app/(tabs)/index.tsx` & `mobile/src/app/(tabs)/diet.tsx` (`Blood Reports` entry card + subtle `Lab Nutrient Priority` banner on `Diet`)
+    - `mobile/src/lib/blood-foods.ts` (deterministic `buildNutritionRecommendations` + `getLabFocusForDiet` mirroring backend rules dynamically for saved & fresh panels)
+    - `mobile/src/app/health/blood-reports.tsx` (`/health/blood-reports` — Pick PDF & Scan/Pick Image upload with 90s timeout, abnormal-first marker sorting, `SUGGESTED INDIAN NUTRITION` card with trigger chips, Veg/Non-Veg food chips & `Apply to Diet Plan →`, historical trends, shareable Doctor Prep Summary, permanent non-diagnostic disclaimer)
+    - `mobile/src/app/(tabs)/index.tsx` & `mobile/src/app/(tabs)/diet.tsx` (`Blood Reports` entry card + `Lab Focus Active` banner & `lab_priorities` wiring into AI meal plan generation)
 
 ---
 
 ## Phase 4 Status: Complete (Slices 10 & 11 Built)
+
+---
+
+## Phase 5: Deep Analytics & Final Polish
+
+- [x] **Slice 12: Deep Progress Analytics & Multi-Metric Graphs**
+  - Backend:
+    - `backend/app/services/analytics_engine.py` (`GET /api/analytics/trends?range=30d|90d|all` pure-Python aggregation from Supabase `body_logs`, `workout_sessions`, `workout_sets`, `food_logs`, `weekly_reality_reports`, `diet_plans`, `profiles` — 7-day rolling weight avg, waist series, BF% midpoint/range, weekly volume, top-3 compound lifts Epley 1RM, calorie/protein adherence, reality score history, deterministic Trend Verdict, weekly downsampling for `all` >30 points)
+    - `backend/app/main.py` & `backend/tests/test_analytics_engine.py`
+  - Mobile UI:
+    - `mobile/package.json` (`react-native-gifted-charts`, `react-native-svg`, `expo-linear-gradient` installed via `npx expo install`)
+    - `mobile/src/lib/api.ts` (`fetchAnalyticsTrends`, typed `AnalyticsTrendsResponse`)
+    - `mobile/src/app/analytics.tsx` (`/analytics` — `30D | 90D | ALL` selector, Trend Verdict Strip, Weight + 7-Day Trend / Waist LineChart, Weekly Volume BarChart + top-3 Lift Epley 1RM picker, Calorie & Protein Adherence Chart with target reference line, Reality Score & Body Fat % Timeline)
+    - `mobile/src/app/(tabs)/index.tsx` & `mobile/src/app/(tabs)/log.tsx` (`Progress Analytics` card on `Home` and header icon shortcut on `Log`, keeping bottom bar cleanly at 5 tabs)

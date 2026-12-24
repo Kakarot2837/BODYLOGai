@@ -61,6 +61,7 @@ class DietGenerateRequest(BaseModel):
     target_calories: int = Field(..., ge=1000, le=6000)
     weight_kg: float = Field(..., gt=20, le=400)
     fitness_goal: FitnessGoal = "lose_fat"
+    lab_priorities: list[str] = Field(default_factory=list)
 
 
 class MealOption(BaseModel):
@@ -213,10 +214,19 @@ def generate_indian_diet_plan(payload: DietGenerateRequest) -> DietGenerateRespo
         if payload.budget_mode
         else "Standard Indian home-cooked & accessible fitness staples."
     )
+    lab_line = ""
+    cleaned_priorities = [p.strip() for p in payload.lab_priorities if p and p.strip()]
+    if cleaned_priorities:
+        lab_line = (
+            "\nSupportive Lab Nutrition Focus (weave these whole foods naturally into meals "
+            "while strictly honoring diet_pref and macro targets; make no medical claims): "
+            f"{'; '.join(cleaned_priorities[:4])}\n"
+        )
 
     prompt = (
         f"Generate a 1-day Indian meal plan ({payload.diet_pref}).\n"
         f"{budget_line}\n"
+        f"{lab_line}"
         f"Exact daily macro targets (meals must sum closely to these):\n"
         f"- Calories: {targets.target_calories} kcal\n"
         f"- Protein: {targets.target_protein_g} g\n"
