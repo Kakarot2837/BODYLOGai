@@ -1,0 +1,585 @@
+[
+  {
+    "id": "shoulder_impingement",
+    "body_part": "shoulder",
+    "injury_label": "Shoulder Impingement / Rotator Cuff Irritation",
+    "summary": "Avoid high-elevation overhead pressing, behind-the-neck bars, and deep shoulder extension under heavy load while pain is elevated.",
+    "restricted_movements": [
+      {
+        "pattern": "overhead press",
+        "reason": "Direct subacromial compression under vertical load",
+        "safe_swap": "Half-Kneeling Landmine Press"
+      },
+      {
+        "pattern": "shoulder press",
+        "reason": "Overhead glenohumeral elevation aggravates impingement",
+        "safe_swap": "Neutral-Grip Low-Incline Dumbbell Press"
+      },
+      {
+        "pattern": "military press",
+        "reason": "Vertical overhead pressing compresses irritated cuff tendons",
+        "safe_swap": "Half-Kneeling Landmine Press"
+      },
+      {
+        "pattern": "arnold press",
+        "reason": "Combined rotation and overhead press increases anterior shear",
+        "safe_swap": "Cable or Band External Rotation + Scaption (below 90 deg)"
+      },
+      {
+        "pattern": "upright row",
+        "reason": "Internal rotation with abduction provokes subacromial impingement",
+        "safe_swap": "Rope Face Pull (Controlled)"
+      },
+      {
+        "pattern": "dip",
+        "reason": "Deep anterior humeral glide at bottom of dips stresses anterior capsule",
+        "safe_swap": "Floor Press or Neutral-Grip Push-Up (Short Range)"
+      },
+      {
+        "pattern": "barbell bench press",
+        "reason": "Pronated wide grip limits scapular freedom",
+        "safe_swap": "Neutral-Grip Dumbbell Floor Press"
+      },
+      {
+        "pattern": "pike push",
+        "reason": "Vertical overhead bodyweight loading irritates anterior shoulder",
+        "safe_swap": "Incline Neutral-Grip Push-Up"
+      }
+    ],
+    "safe_alternatives": [
+      "Half-Kneeling Landmine Press",
+      "Neutral-Grip Dumbbell Floor Press",
+      "Rope Face Pull",
+      "Chest-Supported Row"
+    ],
+    "rehab_and_core_mobility": [
+      {
+        "name": "Side-Lying or Band External Rotation",
+        "dosage": "3 sets x 15 slow reps",
+        "focus": "Rotator cuff endurance & humeral head centering"
+      },
+      {
+        "name": "Scapular Wall Slides",
+        "dosage": "2 sets x 10 reps (stop below pain)",
+        "focus": "Upward scapular rotation & serratus activation"
+      },
+      {
+        "name": "Thoracic Foam-Roller / Open-Book Extensions",
+        "dosage": "2 sets x 8 reps per side",
+        "focus": "Thoracic extension to offload shoulder joint"
+      },
+      {
+        "name": "Dead Bug (Core Stability)",
+        "dosage": "3 sets x 8 reps per side",
+        "focus": "Ribcage stack to prevent lumbar flare during pressing"
+      }
+    ],
+    "return_to_training_checklist": [
+      "Pain <= 2/10 during daily overhead reaching for 5-7 consecutive days",
+      "Pain-free full active arm elevation compared to the other side",
+      "Completed 2 light horizontal pressing sessions (RPE <= 6) with zero next-day flare-up"
+    ],
+    "red_flags": [
+      "Night pain waking you from sleep",
+      "Numbness, tingling, or radiating pain down the arm",
+      "Sudden inability to raise your arm or sharp catching pain >7/10"
+    ]
+  },
+  {
+    "id": "lower_back_strain",
+    "body_part": "lower_back",
+    "injury_label": "Lower Back / Lumbar Strain",
+    "summary": "Minimize high axial spinal loading and loaded lumbar flexion while irritated; keep core braced in neutral spine.",
+    "restricted_movements": [
+      {
+        "pattern": "deadlift",
+        "reason": "High lumbar shear and spinal compression under load",
+        "safe_swap": "Bodyweight Glute Bridge or Single-Leg Hip Thrust"
+      },
+      {
+        "pattern": "barbell squat",
+        "reason": "Heavy axial spinal compression stresses lumbar extensors",
+        "safe_swap": "Belt Squat or Supported Split Squat"
+      },
+      {
+        "pattern": "back squat",
+        "reason": "Axial spinal loading increases lumbar compressive stress",
+        "safe_swap": "Supported Bulgarian Split Squat (Light)"
+      },
+      {
+        "pattern": "good morning",
+        "reason": "Long-lever lumbar flexion moment under spinal load",
+        "safe_swap": "Seated Leg Curl"
+      },
+      {
+        "pattern": "bent-over",
+        "reason": "Unsupported isometric lumbar hold under rowing fatigue",
+        "safe_swap": "Chest-Supported Machine or Dumbbell Row"
+      },
+      {
+        "pattern": "barbell row",
+        "reason": "Hinge fatigue increases lumbar shear",
+        "safe_swap": "Chest-Supported Row"
+      },
+      {
+        "pattern": "rdl",
+        "reason": "Loaded hip hinge requires high lumbar extensor tension",
+        "safe_swap": "Lying or Seated Hamstring Curl"
+      },
+      {
+        "pattern": "sit-up",
+        "reason": "Repeated loaded spinal flexion irritates lumbar discs/facets",
+        "safe_swap": "McGill Curl-Up or Dead Bug"
+      }
+    ],
+    "safe_alternatives": [
+      "Chest-Supported Row",
+      "Supported Split Squat",
+      "Seated Hamstring Curl",
+      "Glute Bridge"
+    ],
+    "rehab_and_core_mobility": [
+      {
+        "name": "McGill Big 3: Curl-Up",
+        "dosage": "3 sets x 8 reps (8s hold)",
+        "focus": "Anterior core bracing without lumbar flexion"
+      },
+      {
+        "name": "Bird Dog",
+        "dosage": "3 sets x 6 slow reps per side (6s hold)",
+        "focus": "Lumbar anti-rotation & posterior chain coordination"
+      },
+      {
+        "name": "Side Plank (Knees Bent if Needed)",
+        "dosage": "3 sets x 20-30s per side",
+        "focus": "Quadratus lumborum & lateral core stiffness"
+      },
+      {
+        "name": "90/90 Hip & Cat-Camel Gentle Mobility",
+        "dosage": "2 sets x 8 slow cycles",
+        "focus": "Unloaded spinal lubrication & hip capsule relief"
+      }
+    ],
+    "return_to_training_checklist": [
+      "Morning stiffness resolves within 15 minutes and pain <= 2/10",
+      "Can hinge cleanly with bodyweight/dowel with zero radiating symptoms",
+      "2 light lower-body sessions completed without next-day back tightening"
+    ],
+    "red_flags": [
+      "Numbness, tingling, or shooting pain down the buttocks or leg (sciatica)",
+      "Foot drop, leg weakness, or loss of bowel/bladder control (seek urgent care)",
+      "Severe resting or night pain >7/10"
+    ]
+  },
+  {
+    "id": "patellar_knee_pain",
+    "body_part": "knee",
+    "injury_label": "Patellar Tendon / Anterior Knee Pain",
+    "summary": "Reduce deep knee-over-toe shear, plyometrics, and high-velocity impact while tendon load tolerance rebuilds.",
+    "restricted_movements": [
+      {
+        "pattern": "squat",
+        "reason": "Deep knee flexion under load increases patellofemoral joint stress",
+        "safe_swap": "Box Squat to Parallel (Pain-Free Depth) or Hip Thrust"
+      },
+      {
+        "pattern": "lunge",
+        "reason": "Forward deceleration places high shear on patellar tendon",
+        "safe_swap": "Reverse Step-Back Lunge (Vertical Shin) or Glute Bridge"
+      },
+      {
+        "pattern": "leg extension",
+        "reason": "High isolated patellofemoral peak force at mid-flexion",
+        "safe_swap": "Isometric Wall Sit (45-60 deg) or Leg Curl"
+      },
+      {
+        "pattern": "jump",
+        "reason": "Ballistic stretch-shortening impact overloads patellar tendon",
+        "safe_swap": "Seated Calf Raise + Glute Bridge"
+      },
+      {
+        "pattern": "leg press",
+        "reason": "Deep flexion on sled spikes patellofemoral compression",
+        "safe_swap": "Romanian Deadlift (Hip-Dominant) or High-Foot Glute Bridge"
+      },
+      {
+        "pattern": "step-up",
+        "reason": "Loaded anterior knee translation can flare anterior knee pain",
+        "safe_swap": "Hamstring Curl or Clamshell"
+      }
+    ],
+    "safe_alternatives": [
+      "Glute Bridge / Hip Thrust",
+      "Romanian Deadlift (Hip-Dominant)",
+      "Seated/Lying Hamstring Curl",
+      "Isometric Wall Sit (Pain-Free Angle)"
+    ],
+    "rehab_and_core_mobility": [
+      {
+        "name": "Isometric Wall Sit (45-60 deg)",
+        "dosage": "4 sets x 30-45s holds",
+        "focus": "Tendon analgesia & pain-free quad loading"
+      },
+      {
+        "name": "Terminal Knee Extension (Band)",
+        "dosage": "3 sets x 15 controlled reps",
+        "focus": "VMO & end-range quad control"
+      },
+      {
+        "name": "Banded Clamshell / Side-Lying Hip Abduction",
+        "dosage": "3 sets x 15 reps per side",
+        "focus": "Glute medius control to prevent knee valgus"
+      },
+      {
+        "name": "Knee-to-Wall Ankle Dorsiflexion Mobilization",
+        "dosage": "2 sets x 10 pulses per side",
+        "focus": "Ankle mobility to reduce compensatory knee torque"
+      }
+    ],
+    "return_to_training_checklist": [
+      "Pain <= 2/10 on stairs and during 45s isometric holds",
+      "Zero joint swelling or warmth after light lower-body work",
+      "Controlled bodyweight tempo squat pain-free to parallel"
+    ],
+    "red_flags": [
+      "Visible joint swelling, warmth, or locking/catching sensation",
+      "Knee giving way / mechanical instability",
+      "Sharp localized pain >7/10 or inability to bear weight"
+    ]
+  },
+  {
+    "id": "wrist_tendinitis",
+    "body_part": "wrist",
+    "injury_label": "Wrist Tendinitis / Extension Overload",
+    "summary": "Avoid extreme loaded wrist extension (flat-palm push-ups, clean-grip front squats) and tight supinated barbell curls.",
+    "restricted_movements": [
+      {
+        "pattern": "push-up",
+        "reason": "90-degree loaded wrist extension compresses irritated wrist extensors",
+        "safe_swap": "Parallettes / Push-Up Bars Neutral-Wrist Push-Up"
+      },
+      {
+        "pattern": "barbell curl",
+        "reason": "Fixed straight bar forces ulnar deviation and wrist torque",
+        "safe_swap": "EZ-Bar or Neutral-Grip Hammer Curl"
+      },
+      {
+        "pattern": "front squat",
+        "reason": "Clean rack position forces maximal wrist extension",
+        "safe_swap": "Goblet Squat or Cross-Arm Hack/Belt Squat"
+      },
+      {
+        "pattern": "handstand",
+        "reason": "Full bodyweight in extreme wrist extension",
+        "safe_swap": "Forearm Plank or Machine Press"
+      },
+      {
+        "pattern": "bench press",
+        "reason": "Heavy bar extension torque on wrist joint",
+        "safe_swap": "Machine Chest Press with Wrist Wraps / Neutral Grip"
+      },
+      {
+        "pattern": "plank",
+        "reason": "Straight-arm hand-on-floor plank loads wrist extension",
+        "safe_swap": "Forearm Plank"
+      }
+    ],
+    "safe_alternatives": [
+      "Forearm Plank",
+      "Neutral-Grip Hammer Curl",
+      "Push-Up on Parallettes / Fist",
+      "Machine Chest Press (Neutral Wrist)"
+    ],
+    "rehab_and_core_mobility": [
+      {
+        "name": "Eccentric Wrist Extensor Curl (Light 1-2 kg)",
+        "dosage": "3 sets x 15 slow reps (3s lower)",
+        "focus": "Tendon collagen remodeling"
+      },
+      {
+        "name": "Gentle Wrist Flexor & Extensor Stretch",
+        "dosage": "2 sets x 20s per direction",
+        "focus": "Forearm tissue length without sharp pain"
+      },
+      {
+        "name": "Pronation / Supination Hammer Rotation",
+        "dosage": "2 sets x 12 slow reps",
+        "focus": "Distal radioulnar joint control"
+      }
+    ],
+    "return_to_training_checklist": [
+      "Pain-free gripping and neutral-wrist pressing for 5+ days",
+      "Full symmetrical wrist extension/flexion range of motion",
+      "Zero next-morning stiffness after light upper-body session"
+    ],
+    "red_flags": [
+      "Numbness or tingling into thumb/index/middle fingers",
+      "Visible lump/swelling or clicking/locking at wrist",
+      "Acute pain >7/10 following a fall on an outstretched hand"
+    ]
+  },
+  {
+    "id": "elbow_tendinopathy",
+    "body_part": "elbow",
+    "injury_label": "Golfer's / Tennis Elbow (Epicondylitis)",
+    "summary": "Reduce high-tension elbow flexion/extension with fixed straight bars and heavy death-grip pulling.",
+    "restricted_movements": [
+      {
+        "pattern": "skullcrusher",
+        "reason": "Deep loaded elbow flexion spikes triceps tendon shear",
+        "safe_swap": "Cable Rope Pushdown (Light/Controlled)"
+      },
+      {
+        "pattern": "tricep extension",
+        "reason": "End-range elbow flexion under load stresses lateral/medial epicondyle",
+        "safe_swap": "Rope Tricep Pushdown (Shortened Range)"
+      },
+      {
+        "pattern": "pull-up",
+        "reason": "Fixed-bar supinated/pronated grip stresses common flexor/extensor origin",
+        "safe_swap": "Neutral-Grip Lat Pulldown (With Straps)"
+      },
+      {
+        "pattern": "chin-up",
+        "reason": "Supinated hanging pull heavily loads medial elbow",
+        "safe_swap": "Neutral-Grip Pulldown (Straps)"
+      },
+      {
+        "pattern": "barbell curl",
+        "reason": "Straight-bar supination increases medial/lateral elbow torque",
+        "safe_swap": "Neutral-Grip Cable Hammer Curl"
+      },
+      {
+        "pattern": "dip",
+        "reason": "Deep elbow flexion under bodyweight stresses distal tendon",
+        "safe_swap": "Cable Fly or Light Machine Press"
+      }
+    ],
+    "safe_alternatives": [
+      "Neutral-Grip Lat Pulldown (With Straps)",
+      "Cable Fly",
+      "Rope Pushdown (Controlled)",
+      "Neutral-Grip Hammer Curl (Light)"
+    ],
+    "rehab_and_core_mobility": [
+      {
+        "name": "Tyler Twist / Reverse Tyler Twist (FlexBar or Towel Wring)",
+        "dosage": "3 sets x 15 slow eccentrics",
+        "focus": "Forearm extensor/flexor tendon remodeling"
+      },
+      {
+        "name": "Isometric Forearm Hold (45s)",
+        "dosage": "3 sets x 30-45s light hold",
+        "focus": "Tendon pain modulation before training"
+      },
+      {
+        "name": "Open-Hand Finger Extension Band",
+        "dosage": "2 sets x 20 reps",
+        "focus": "Balance grip-heavy forearm flexors"
+      }
+    ],
+    "return_to_training_checklist": [
+      "Pain <= 2/10 when gripping a coffee mug or dumbbell",
+      "Pain-free resisted wrist extension/flexion",
+      "2 pulling sessions with neutral grip completed without flare-up"
+    ],
+    "red_flags": [
+      "Numbness/tingling into ring and pinky fingers (ulnar nerve)",
+      "Sudden pop with bruising or loss of elbow flexion/extension strength",
+      "Persistent pain >7/10 at rest"
+    ]
+  },
+  {
+    "id": "ankle_sprain",
+    "body_part": "ankle",
+    "injury_label": "Ankle Sprain / Dorsiflexion Stiffness",
+    "summary": "Eliminate high-impact landing, lateral cutting, and unstable standing calf loading until ligament stability returns.",
+    "restricted_movements": [
+      {
+        "pattern": "jump",
+        "reason": "High lateral/inversion torque on healing ankle ligaments",
+        "safe_swap": "Seated Leg Curl or Stationary Upper-Body Work"
+      },
+      {
+        "pattern": "calf raise",
+        "reason": "Single/bilateral plantarflexion under load irritates sprained capsule",
+        "safe_swap": "Seated Isometric Ankle Hold (Light)"
+      },
+      {
+        "pattern": "lunge",
+        "reason": "Trailing ankle extension and balance demand stress unstable ligaments",
+        "safe_swap": "Leg Extension / Lying Leg Curl (Seated/Supported)"
+      },
+      {
+        "pattern": "running",
+        "reason": "Repetitive ground reaction impact spikes ankle inversion risk",
+        "safe_swap": "Recumbent/Stationary Bike (Flat Foot, Low Resistance)"
+      },
+      {
+        "pattern": "burpee",
+        "reason": "Dynamic landing stresses unstable ankle complex",
+        "safe_swap": "Seated Battle Rope or Upper-Body Circuit"
+      }
+    ],
+    "safe_alternatives": [
+      "Stationary Bike (Pain-Free Resistance)",
+      "Seated Leg Curl / Extension",
+      "Upper-Body Seated Presses & Rows",
+      "Glute Bridge (Flat Heel)"
+    ],
+    "rehab_and_core_mobility": [
+      {
+        "name": "Ankle Alphabet (Unloaded ROM)",
+        "dosage": "2 sets A-Z slow movements",
+        "focus": "Gentle swelling clearance & joint mobility"
+      },
+      {
+        "name": "Banded Eversion / Inversion Isometrics",
+        "dosage": "3 sets x 10 reps (5s hold)",
+        "focus": "Peroneal & tibialis stability"
+      },
+      {
+        "name": "Single-Leg Balance (Eyes Open, Near Support)",
+        "dosage": "3 sets x 30s per side",
+        "focus": "Proprioception recovery"
+      }
+    ],
+    "return_to_training_checklist": [
+      "Walking without a limp and swelling resolved",
+      "Symmetrical knee-to-wall dorsiflexion within 1-2 cm of other side",
+      "Pain-free 30s single-leg balance and controlled calf raise"
+    ],
+    "red_flags": [
+      "Inability to bear weight for 4 steps (Ottawa ankle criteria — get X-ray)",
+      "Pain directly over ankle bone malleoli or navicular bone",
+      "Severe bruising/swelling or pain >7/10"
+    ]
+  },
+  {
+    "id": "neck_strain",
+    "body_part": "neck",
+    "injury_label": "Cervical / Upper Trap Strain",
+    "summary": "Avoid heavy trap shrugging, upright rows, and neck-pulling abdominal crunches until cervical tension settles.",
+    "restricted_movements": [
+      {
+        "pattern": "shrug",
+        "reason": "Direct upper-trap shear compresses irritated cervical segments",
+        "safe_swap": "Seated Scapular Depression / Low Row"
+      },
+      {
+        "pattern": "upright row",
+        "reason": "Excessive upper trap recruitment aggravates neck strain",
+        "safe_swap": "Supported Dumbbell Lateral Raise (Light)"
+      },
+      {
+        "pattern": "crunch",
+        "reason": "Pulling head forward flexes and strains cervical flexors",
+        "safe_swap": "Dead Bug (Head Resting on Floor)"
+      },
+      {
+        "pattern": "sit-up",
+        "reason": "Neck flexion momentum stresses cervical musculature",
+        "safe_swap": "Forearm Plank (Neutral Neck)"
+      },
+      {
+        "pattern": "overhead press",
+        "reason": "Heavy upper-trap stabilization compresses cervical spine",
+        "safe_swap": "Chest-Supported Incline Press"
+      }
+    ],
+    "safe_alternatives": [
+      "Dead Bug (Head Supported)",
+      "Chest-Supported Row",
+      "Forearm Plank (Neutral Gaze)",
+      "Leg Press / Lower Body Machines"
+    ],
+    "rehab_and_core_mobility": [
+      {
+        "name": "Deep Neck Flexor Chin Tucks (Supine)",
+        "dosage": "3 sets x 10 gentle 5s holds",
+        "focus": "Cervical alignment & upper trap offloading"
+      },
+      {
+        "name": "Thoracic Extension Over Towel/Roller",
+        "dosage": "2 sets x 8 gentle breaths",
+        "focus": "Mid-back mobility to reduce neck compensation"
+      },
+      {
+        "name": "Diaphragmatic 90/90 Breathing",
+        "dosage": "2 minutes slow nasal breathing",
+        "focus": "Down-regulate accessory neck breathing muscles"
+      }
+    ],
+    "return_to_training_checklist": [
+      "Full pain-free head rotation left and right",
+      "Zero headaches or upper-trap spasm during daily work",
+      "Pain-free light rowing and neutral-neck core work"
+    ],
+    "red_flags": [
+      "Numbness, tingling, or electric pain into shoulder, arm, or fingers",
+      "Dizziness, visual changes, or severe sudden headache",
+      "Pain >7/10 or following any impact/trauma"
+    ]
+  },
+  {
+    "id": "hip_impingement",
+    "body_part": "hip",
+    "injury_label": "Hip Flexor / Anterior Hip Irritation",
+    "summary": "Avoid deep hip flexion pinching (<90 deg) and heavy hanging hip-flexor dominant raises while anterior hip is irritable.",
+    "restricted_movements": [
+      {
+        "pattern": "squat",
+        "reason": "Deep hip flexion pinches anterior labrum/hip flexor tendon",
+        "safe_swap": "High Box Squat or Glute Bridge"
+      },
+      {
+        "pattern": "leg press",
+        "reason": "Sled bottom forces acute hip flexion beyond comfortable range",
+        "safe_swap": "Hip Thrust or Seated Leg Curl"
+      },
+      {
+        "pattern": "hanging leg raise",
+        "reason": "High-load hip flexor contraction irritates anterior hip",
+        "safe_swap": "Dead Bug or Forearm Plank"
+      },
+      {
+        "pattern": "lunge",
+        "reason": "Rear hip extension + front hip deep flexion pinches irritable hip",
+        "safe_swap": "Step-Up (Low Box) or Glute Bridge"
+      }
+    ],
+    "safe_alternatives": [
+      "Glute Bridge / Hip Thrust",
+      "Romanian Deadlift (Moderate Depth)",
+      "Seated Leg Curl",
+      "Dead Bug (Controlled Range)"
+    ],
+    "rehab_and_core_mobility": [
+      {
+        "name": "Glute Bridge with Banded Abduction",
+        "dosage": "3 sets x 12 controlled reps",
+        "focus": "Posterior hip dominance & anterior hip glide relief"
+      },
+      {
+        "name": "Half-Kneeling Posterior Pelvic Tilt Stretch",
+        "dosage": "2 sets x 30s per side",
+        "focus": "Gentle anterior hip lengthening without lumbar arch"
+      },
+      {
+        "name": "Side-Lying Clamshell",
+        "dosage": "3 sets x 15 reps per side",
+        "focus": "Deep hip external rotator control"
+      }
+    ],
+    "return_to_training_checklist": [
+      "Pain <= 2/10 getting up from low chairs or tying shoes",
+      "Pain-free hip flexion to 90 degrees without anterior groin pinch",
+      "2 glute/hamstring sessions completed without next-day hip ache"
+    ],
+    "red_flags": [
+      "Painful mechanical clicking, catching, or locking inside groin",
+      "Pain radiating down thigh or into knee/groin >7/10",
+      "Inability to bear weight comfortably"
+    ]
+  }
+]
