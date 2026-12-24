@@ -145,9 +145,23 @@ export interface RealityAnalyzeWeekResponse extends VisionReportDisplay {
   saved_to_db: boolean;
 }
 
-const DEFAULT_TIMEOUT_MS = 45000;
+const DEFAULT_TIMEOUT_MS = 60000;
 const COLD_START_NOTICE_MS = 8000;
 const AI_TIMEOUT_MS = 90000;
+
+export function getMissingPublicEnvVars(): string[] {
+  const missing: string[] = [];
+  if (!process.env.EXPO_PUBLIC_SUPABASE_URL?.trim()) {
+    missing.push('EXPO_PUBLIC_SUPABASE_URL');
+  }
+  if (!process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY?.trim()) {
+    missing.push('EXPO_PUBLIC_SUPABASE_ANON_KEY');
+  }
+  if (!process.env.EXPO_PUBLIC_API_URL?.trim()) {
+    missing.push('EXPO_PUBLIC_API_URL');
+  }
+  return missing;
+}
 
 type WakeListener = (waking: boolean) => void;
 const wakeListeners = new Set<WakeListener>();

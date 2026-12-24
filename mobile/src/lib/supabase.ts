@@ -2,14 +2,15 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
 import { Platform } from 'react-native';
 
-const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim() ?? '';
+const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY?.trim() ?? '';
 
-if (!supabaseUrl || !supabaseAnonKey) {
-  throw new Error(
-    'Missing EXPO_PUBLIC_SUPABASE_URL or EXPO_PUBLIC_SUPABASE_ANON_KEY in mobile/.env'
-  );
-}
+export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
+
+export const missingSupabaseEnvVars: string[] = [
+  ...(!supabaseUrl ? ['EXPO_PUBLIC_SUPABASE_URL'] : []),
+  ...(!supabaseAnonKey ? ['EXPO_PUBLIC_SUPABASE_ANON_KEY'] : []),
+];
 
 const storageAdapter = {
   getItem: (key: string) => {
@@ -32,11 +33,17 @@ const storageAdapter = {
   },
 };
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-  auth: {
-    storage: storageAdapter,
-    autoRefreshToken: true,
-    persistSession: true,
-    detectSessionInUrl: false,
-  },
-});
+// Never throw synchronously at module import time if a build omitted env vars;
+// RootLayout renders a readable configuration screen when isSupabaseConfigured is false.
+export const supabase = createClient(
+  supabaseUrl || 'https://unconfigured.invalid',
+  supabaseAnonKey || 'unconfigured-anon-key',
+  {
+    auth: {
+      storage: storageAdapter,
+      autoRefreshToken: isSupabaseConfigured,
+      persistSession: isSupabaseConfigured,
+      detectSessionInUrl: false,
+    },
+  }
+);

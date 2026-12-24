@@ -1,7 +1,7 @@
 import type { Session, User } from '@supabase/supabase-js';
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 
-import { supabase } from '@/lib/supabase';
+import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import type { Profile } from '@/types/database';
 
 interface AuthContextValue {
@@ -19,7 +19,7 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(isSupabaseConfigured);
   const [profileLoading, setProfileLoading] = useState(false);
 
   const loadProfile = useCallback(async (userId: string) => {
@@ -37,22 +37,41 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } else {
         setProfile(data ?? null);
       }
+    } catch (err) {
+      console.warn('Profile fetch exception:', err);
+      setProfile(null);
     } finally {
       setProfileLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    let mounted = true;
+    if (!isSupabaseConfigured) {
+      setLoading(false);
+      return;
+    }
 
-    supabase.auth.getSession().then(async ({ data: { session: initialSession } }) => {
-      if (!mounted) return;
-      setSession(initialSession);
-      if (initialSession?.user) {
-        await loadProfile(initialSession.user.id);
+    let mounted = true;
+    const bootFailsafe = setTimeout(() => {
+      if (mounted) {
+        setLoading(false);
       }
-      if (mounted) setLoading(false);
-    });
+    }, 10000);
+
+    supabase.auth
+      .getSession()
+      .then(async ({ data: { session: initialSession } }) => {
+        if (!mounted) return;
+        setSession(initialSession);
+        if (initialSession?.user) {
+          await loadProfile(initialSession.user.id);
+        }
+        if (mounted) setLoading(false);
+      })
+      .catch((err) => {
+        console.warn('Auth getSession error:', err);
+        if (mounted) setLoading(false);
+      });
 
     const {
       data: { subscription },
@@ -69,12 +88,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     return () => {
       mounted = false;
+      clearTimeout(bootFailsafe);
       subscription.unsubscribe();
     };
   }, [loadProfile]);
 
   const refreshProfile = useCallback(async () => {
-    if (!session?.user) {
+    if (!isSupabaseConfigured || !session?.user) {
       setProfile(null);
       return;
     }
@@ -82,7 +102,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [session, loadProfile]);
 
   const signOut = useCallback(async () => {
-    await supabase.auth.signOut();
+    if (isSupabaseConfigured) {
+      await supabase.auth.signOut().catch(() => {});
+    }
     setProfile(null);
   }, []);
 

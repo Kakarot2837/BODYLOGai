@@ -10,8 +10,14 @@
     },
     "preview": {
       "distribution": "internal",
+      "environment": "preview",
       "android": {
         "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://bodylogai.onrender.com",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://kslwekidzvhdacunctzd.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_BpoGP1wtewHElJ_qJQ0t6w_t1Shjsgn"
       }
     },
     "production": {
