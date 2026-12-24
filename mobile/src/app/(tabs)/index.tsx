@@ -383,11 +383,19 @@ export default function HomeScreen() {
             </Text>
             <Text className="text-2xl font-bold tracking-tight text-zinc-50">Dashboard</Text>
           </View>
-          <Pressable
-            onPress={signOut}
-            className="rounded-xl border border-zinc-800 px-3.5 py-2 active:opacity-70">
-            <Text className="text-xs font-semibold text-zinc-300">Sign out</Text>
-          </Pressable>
+          <View className="flex-row items-center gap-2">
+            <Pressable
+              onPress={() => router.push('/coach')}
+              className="flex-row items-center gap-1.5 rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 active:opacity-75">
+              <Ionicons name="chatbubble-ellipses-outline" size={14} color="#34D399" />
+              <Text className="text-xs font-semibold text-zinc-100">AI Coach</Text>
+            </Pressable>
+            <Pressable
+              onPress={signOut}
+              className="rounded-xl border border-zinc-800 px-3 py-2 active:opacity-70">
+              <Text className="text-xs font-semibold text-zinc-300">Sign out</Text>
+            </Pressable>
+          </View>
         </View>
 
         {dataError ? (
@@ -443,7 +451,26 @@ export default function HomeScreen() {
           </Pressable>
         </View>
 
-        {/* Progress Analytics Entry Card */}
+        {/* Progress Analytics & AI Coach Entry Cards */}
+        <Pressable
+          onPress={() => router.push('/coach')}
+          className="rounded-2xl border border-emerald-900/70 bg-zinc-900 p-4 flex-row items-center justify-between gap-3 active:opacity-80">
+          <View className="flex-row items-center gap-3 flex-1">
+            <View className="rounded-xl border border-emerald-800/70 bg-zinc-950 p-2.5">
+              <Ionicons name="chatbubble-ellipses-outline" size={18} color="#34D399" />
+            </View>
+            <View className="flex-1 gap-0.5">
+              <Text className="text-sm font-bold text-zinc-50">
+                Ask BODYLOG AI Coach
+              </Text>
+              <Text className="text-xs text-zinc-400">
+                Audit your last 7 days, weight plateau, diet & labs
+              </Text>
+            </View>
+          </View>
+          <Ionicons name="chevron-forward" size={16} color="#71717A" />
+        </Pressable>
+
         <Pressable
           onPress={() => router.push('/analytics')}
           className="rounded-2xl border border-zinc-800 bg-zinc-900 p-4 flex-row items-center justify-between gap-3 active:opacity-80">

@@ -297,3 +297,22 @@ export interface BloodMarker {
   status: BloodMarkerStatus;
   recorded_at: string;
 }
+
+export interface CoachThread {
+  id: string;
+  user_id: string;
+  title: string;
+  last_interaction_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CoachMessage {
+  id: string;
+  thread_id: string;
+  user_id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  context_badges: string[] | null;
+  created_at: string;
+}

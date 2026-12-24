@@ -189,3 +189,19 @@ Core principle: **Reality-based tracking only. Never fabricate or exaggerate pro
     - `mobile/src/lib/api.ts` (`fetchAnalyticsTrends`, typed `AnalyticsTrendsResponse`)
     - `mobile/src/app/analytics.tsx` (`/analytics` — `30D | 90D | ALL` selector, Trend Verdict Strip, Weight + 7-Day Trend / Waist LineChart, Weekly Volume BarChart + top-3 Lift Epley 1RM picker, Calorie & Protein Adherence Chart with target reference line, Reality Score & Body Fat % Timeline)
     - `mobile/src/app/(tabs)/index.tsx` & `mobile/src/app/(tabs)/log.tsx` (`Progress Analytics` card on `Home` and header icon shortcut on `Log`, keeping bottom bar cleanly at 5 tabs)
+
+- [x] **Slice 13: Context-Aware, Brutally Honest AI Coach**
+  - Database:
+    - `supabase/schema_phase5_coach.sql` (`public.coach_threads`, `public.coach_messages` + RLS enabled + `authenticated` table & sequence grants)
+  - Backend:
+    - `backend/app/services/coach_context.py` (`build_coach_snapshot` & `fetch_coach_snapshot_for_user` compiling strictly factual profile/targets, 14d body logs, latest Reality Report, 7d workouts/volume/missed days, 7d food/water adherence, active injuries, and abnormal blood markers + active `context_badges`)
+    - `backend/app/services/coach_service.py` (`POST /api/coach/chat`, `GET /api/coach/threads`, `GET /api/coach/threads/{thread_id}/messages` via `google-genai` Interactions API inside `asyncio.to_thread` with `previous_interaction_id` chaining + stateless fallback, anti-hallucination & medical safety guardrails, RLS persistence)
+    - `backend/app/main.py` & `backend/tests/test_coach.py`
+  - Mobile UI:
+    - `mobile/src/types/database.ts` (`CoachThread`, `CoachMessage`) & `mobile/src/lib/api.ts` (`sendCoachMessage`, `fetchCoachThreads`, `fetchCoachThreadMessages`)
+    - `mobile/src/app/coach.tsx` (`/coach` — matte-black chat UI, Quick-Ask Reality Prompts, **Data Checked** badge pills per coach reply, Thread History modal, New Chat button, 90s timeout, permanent medical disclaimer)
+    - `mobile/src/app/(tabs)/index.tsx` (`AI Coach` header button & `Ask BODYLOG AI Coach` card on `Home`)
+
+---
+
+## Phase 5 Status: Complete (Slices 12 & 13 Built)

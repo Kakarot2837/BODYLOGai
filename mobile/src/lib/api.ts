@@ -885,6 +885,66 @@ export function fetchAnalyticsTrends(
   );
 }
 
+export interface CoachChatRequest {
+  thread_id?: string | null;
+  message: string;
+}
+
+export interface CoachChatResponse {
+  thread_id: string;
+  thread_title: string;
+  message_id: string;
+  reply: string;
+  context_badges: string[];
+  model_used: string;
+}
+
+export interface CoachThreadDto {
+  id: string;
+  title: string;
+  last_interaction_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CoachMessageDto {
+  id: string;
+  thread_id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  context_badges: string[] | null;
+  created_at: string;
+}
+
+export function sendCoachMessage(
+  payload: CoachChatRequest,
+  accessToken: string | null
+): Promise<CoachChatResponse> {
+  return postJson<CoachChatRequest, CoachChatResponse>(
+    '/api/coach/chat',
+    payload,
+    { timeoutMs: AI_TIMEOUT_MS, accessToken }
+  );
+}
+
+export function fetchCoachThreads(
+  accessToken: string | null
+): Promise<{ threads: CoachThreadDto[] }> {
+  return getJson<{ threads: CoachThreadDto[] }>('/api/coach/threads', {
+    accessToken,
+  });
+}
+
+export function fetchCoachThreadMessages(
+  threadId: string,
+  accessToken: string | null
+): Promise<{ thread_id: string; messages: CoachMessageDto[] }> {
+  return getJson<{ thread_id: string; messages: CoachMessageDto[] }>(
+    `/api/coach/threads/${encodeURIComponent(threadId)}/messages`,
+    { accessToken }
+  );
+}
+
 export function mapDbReportToVisionDisplay(
   row: WeeklyRealityReport | null
 ): VisionReportDisplay | null {

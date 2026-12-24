@@ -66,6 +66,15 @@ from app.services.analytics_engine import (
     RangeKey,
     fetch_analytics_trends_for_user,
 )
+from app.services.coach_service import (
+    CoachChatRequest,
+    CoachChatResponse,
+    CoachThreadMessagesResponse,
+    CoachThreadsResponse,
+    chat_with_coach,
+    list_coach_threads,
+    list_thread_messages,
+)
 
 load_dotenv()
 
@@ -267,6 +276,57 @@ def get_blood_trends(
         token = authorization[7:].strip() or None
     try:
         return fetch_blood_trends_for_user(token)
+    except ValueError as exc:
+        raise HTTPException(status_code=401, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@app.post("/api/coach/chat", response_model=CoachChatResponse)
+async def coach_chat(
+    payload: CoachChatRequest,
+    authorization: str | None = Header(default=None),
+) -> CoachChatResponse:
+    """Ground AI Coach reply in the user's live Supabase snapshot and persist thread history."""
+    token: str | None = None
+    if authorization and authorization.lower().startswith("bearer "):
+        token = authorization[7:].strip() or None
+    try:
+        return await asyncio.to_thread(chat_with_coach, payload, access_token=token)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        logger.error("coach_chat runtime error: %s", exc)
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+
+@app.get("/api/coach/threads", response_model=CoachThreadsResponse)
+def get_coach_threads(
+    authorization: str | None = Header(default=None),
+) -> CoachThreadsResponse:
+    """Return user's saved AI Coach threads."""
+    token: str | None = None
+    if authorization and authorization.lower().startswith("bearer "):
+        token = authorization[7:].strip() or None
+    try:
+        return list_coach_threads(token)
+    except ValueError as exc:
+        raise HTTPException(status_code=401, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@app.get("/api/coach/threads/{thread_id}/messages", response_model=CoachThreadMessagesResponse)
+def get_coach_thread_messages(
+    thread_id: str,
+    authorization: str | None = Header(default=None),
+) -> CoachThreadMessagesResponse:
+    """Return chronological messages in a coach thread."""
+    token: str | None = None
+    if authorization and authorization.lower().startswith("bearer "):
+        token = authorization[7:].strip() or None
+    try:
+        return list_thread_messages(thread_id, token)
     except ValueError as exc:
         raise HTTPException(status_code=401, detail=str(exc)) from exc
     except RuntimeError as exc:
