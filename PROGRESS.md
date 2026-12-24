@@ -205,3 +205,21 @@ Core principle: **Reality-based tracking only. Never fabricate or exaggerate pro
 ---
 
 ## Phase 5 Status: Complete (Slices 12 & 13 Built)
+
+---
+
+## Phase 6: Deterministic Simulator & Production Deployment Prep
+
+- [x] **Slice 14: Deterministic Cut/Bulk Reality Simulator & Production Deployment Prep**
+  - Backend:
+    - `backend/app/services/simulator_engine.py` (`POST /api/simulator/project` — pure-Python 7,700 kcal/kg math, BF%-to-target-weight lean-mass retention projection, 100% Locked-In vs. Realistic Adherence dual trajectory capped at 52 weeks, `Muscle Loss / Crash Diet Risk` >1.0%/wk or calorie floor guardrails, `Reality Gap` callout when adherence <75%)
+    - `backend/app/main.py` & `backend/tests/test_simulator_engine.py`
+  - Mobile UI:
+    - `mobile/src/app/simulator.tsx` (`/simulator` — `Cut to Target BF%` | `Target Weight` toggle, deficit/surplus & target steppers, adherence % stepper with 1-tap `Use My Real Adherence` pill, dual-line `react-native-gifted-charts` projection graph, target dates & crash-diet / reality-gap cards)
+    - `mobile/src/app/(tabs)/index.tsx` & `mobile/src/app/analytics.tsx` (`Goal Simulator` card on `Home` & `Simulator` header shortcut on `Analytics`)
+    - `mobile/src/lib/api.ts` & `mobile/src/app/_layout.tsx` (45s default timeout, `Waking up server...` banner after 8s cold start, `EXPO_PUBLIC_API_URL` only with zero hardcoded LAN IPs)
+  - Deployment Prep:
+    - `backend/requirements.txt` (exact pinned dependencies matching `backend/pyproject.toml`)
+    - `backend/render.yaml` (Render Python Web Service blueprint with `uvicorn app.main:app --host 0.0.0.0 --port $PORT` and `/health` check)
+    - `mobile/app.json` (`BODYLOG AI`, `#0A0A0A` splash & adaptive icon background, Android package `com.bodylog.ai`)
+    - `mobile/eas.json` (`preview` internal Android `.apk` build profile + `development` & `production` profiles)

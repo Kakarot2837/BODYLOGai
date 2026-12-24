@@ -3,9 +3,10 @@ import '../global.css';
 import { DarkTheme, Slot, ThemeProvider, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 
+import { subscribeServerWakeStatus } from '@/lib/api';
 import { AuthProvider, useAuth } from '@/providers/auth-provider';
 
 SplashScreen.preventAutoHideAsync();
@@ -63,12 +64,36 @@ function RootNavigator() {
   return <Slot />;
 }
 
+function ServerWakeBanner() {
+  const [waking, setWaking] = useState(false);
+
+  useEffect(() => {
+    return subscribeServerWakeStatus(setWaking);
+  }, []);
+
+  if (!waking) return null;
+
+  return (
+    <View
+      pointerEvents="none"
+      className="absolute top-12 left-0 right-0 z-50 items-center px-4">
+      <View className="flex-row items-center gap-2 rounded-full border border-zinc-700 bg-zinc-900/95 px-4 py-2">
+        <ActivityIndicator size="small" color="#FBBF24" />
+        <Text className="text-xs font-semibold text-zinc-100">
+          Waking up server...
+        </Text>
+      </View>
+    </View>
+  );
+}
+
 export default function RootLayout() {
   return (
     <ThemeProvider value={DarkTheme}>
       <AuthProvider>
         <StatusBar style="light" />
         <RootNavigator />
+        <ServerWakeBanner />
       </AuthProvider>
     </ThemeProvider>
   );

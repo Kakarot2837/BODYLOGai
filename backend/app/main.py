@@ -75,6 +75,11 @@ from app.services.coach_service import (
     list_coach_threads,
     list_thread_messages,
 )
+from app.services.simulator_engine import (
+    SimulatorProjectRequest,
+    SimulatorProjectResponse,
+    project_cut_bulk_reality,
+)
 
 load_dotenv()
 
@@ -331,3 +336,12 @@ def get_coach_thread_messages(
         raise HTTPException(status_code=401, detail=str(exc)) from exc
     except RuntimeError as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@app.post("/api/simulator/project", response_model=SimulatorProjectResponse)
+def simulate_goal_projection(payload: SimulatorProjectRequest) -> SimulatorProjectResponse:
+    """Deterministically simulate 100% Locked-In vs. Realistic Adherence weight trajectories."""
+    try:
+        return project_cut_bulk_reality(payload)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc

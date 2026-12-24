@@ -145,8 +145,26 @@ export interface RealityAnalyzeWeekResponse extends VisionReportDisplay {
   saved_to_db: boolean;
 }
 
-const DEFAULT_TIMEOUT_MS = 15000;
+const DEFAULT_TIMEOUT_MS = 45000;
+const COLD_START_NOTICE_MS = 8000;
 const AI_TIMEOUT_MS = 90000;
+
+type WakeListener = (waking: boolean) => void;
+const wakeListeners = new Set<WakeListener>();
+let activeSlowRequests = 0;
+
+function notifyWakeListeners() {
+  const isWaking = activeSlowRequests > 0;
+  wakeListeners.forEach((listener) => listener(isWaking));
+}
+
+export function subscribeServerWakeStatus(listener: WakeListener): () => void {
+  wakeListeners.add(listener);
+  listener(activeSlowRequests > 0);
+  return () => {
+    wakeListeners.delete(listener);
+  };
+}
 
 class ApiHttpError extends Error {
   status: number;
@@ -161,7 +179,7 @@ export function getApiBaseUrl(): string {
   const url = process.env.EXPO_PUBLIC_API_URL?.trim();
   if (!url) {
     throw new Error(
-      'EXPO_PUBLIC_API_URL is not configured in mobile/.env (set it to http://<your-pc-ipv4>:8000).'
+      'EXPO_PUBLIC_API_URL is not configured in mobile/.env.'
     );
   }
   return url.replace(/\/+$/, '');
@@ -206,6 +224,12 @@ async function requestJson<TRes>(
   const timeoutMs = options?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const controller = new AbortController();
   let didTimeout = false;
+  let markedSlow = false;
+  const slowTimerId = setTimeout(() => {
+    markedSlow = true;
+    activeSlowRequests += 1;
+    notifyWakeListeners();
+  }, COLD_START_NOTICE_MS);
   const timeoutId = setTimeout(() => {
     didTimeout = true;
     controller.abort();
@@ -244,7 +268,7 @@ async function requestJson<TRes>(
     ) {
       const seconds = Math.round(timeoutMs / 1000);
       throw new Error(
-        `Cannot reach ${baseUrl} (request timed out after ${seconds}s). Confirm uvicorn is running with "--host 0.0.0.0 --port 8000", your phone is on the same Wi-Fi, and Windows Firewall allows TCP port 8000.`
+        `Server took too long to respond (${seconds}s timeout) at ${baseUrl}. If on a free cloud tier, it may still be waking up—tap Retry.`
       );
     }
     if (err instanceof Error && isNetworkConnectionError(err)) {
@@ -252,7 +276,12 @@ async function requestJson<TRes>(
     }
     throw err;
   } finally {
+    clearTimeout(slowTimerId);
     clearTimeout(timeoutId);
+    if (markedSlow) {
+      activeSlowRequests = Math.max(0, activeSlowRequests - 1);
+      notifyWakeListeners();
+    }
   }
 }
 
@@ -942,6 +971,57 @@ export function fetchCoachThreadMessages(
   return getJson<{ thread_id: string; messages: CoachMessageDto[] }>(
     `/api/coach/threads/${encodeURIComponent(threadId)}/messages`,
     { accessToken }
+  );
+}
+
+export interface SimulatorProjectRequest {
+  current_weight_kg: number;
+  tdee_kcal: number;
+  gender: Gender;
+  current_bf_pct?: number | null;
+  target_weight_kg?: number | null;
+  target_bf_pct?: number | null;
+  daily_calorie_delta: number;
+  adherence_pct: number;
+}
+
+export interface SimulatorWeekPoint {
+  week: number;
+  label: string;
+  date: string;
+  locked_weight_kg: number;
+  reality_weight_kg: number;
+}
+
+export interface SimulatorProjectResponse {
+  current_weight_kg: number;
+  implied_target_weight_kg: number;
+  current_bf_pct_used: number | null;
+  target_bf_pct: number | null;
+  bf_baseline_assumed: boolean;
+  tdee_kcal: number;
+  target_daily_calories: number;
+  daily_calorie_delta: number;
+  adherence_pct: number;
+  locked_weekly_rate_kg: number;
+  locked_weeks_to_goal: number | null;
+  locked_target_date: string | null;
+  reality_weekly_rate_kg: number;
+  reality_weeks_to_goal: number | null;
+  reality_target_date: string | null;
+  weeks_delayed: number | null;
+  crash_diet_warning: string | null;
+  reality_gap_callout: string | null;
+  direction_warning: string | null;
+  points: SimulatorWeekPoint[];
+}
+
+export function projectGoalSimulation(
+  payload: SimulatorProjectRequest
+): Promise<SimulatorProjectResponse> {
+  return postJson<SimulatorProjectRequest, SimulatorProjectResponse>(
+    '/api/simulator/project',
+    payload
   );
 }
 

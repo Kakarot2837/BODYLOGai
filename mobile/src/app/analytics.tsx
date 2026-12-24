@@ -334,7 +334,11 @@ export default function AnalyticsScreen() {
           ANALYTICS
         </Text>
 
-        <View className="w-16" />
+        <Pressable
+          onPress={() => router.push('/simulator')}
+          className="rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 active:opacity-75">
+          <Text className="text-xs font-semibold text-amber-300">Simulator</Text>
+        </Pressable>
       </View>
 
       <ScrollView
